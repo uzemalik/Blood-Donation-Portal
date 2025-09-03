@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Blood Donation Portal — Firebase</title>
+  <meta name="description" content="Blood Donation portal with Firebase backend (Firestore)" />
+  <style>
+    :root{--bg:#f6fbff;--card:#ffffff;--accent:#d62828;--accent-2:#ff6b6b;--muted:#6b7280;--primary:#073b4c;--glass: rgba(255,255,255,0.7);--success:#16a34a;--danger:#dc2626;--radius:14px;font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,var(--bg) 0%, #eef6ff 100%);color:var(--primary);padding:20px}
+    .container{max-width:1100px;margin:0 auto}
+    header{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+    .brand{display:flex;gap:12px;align-items:center}.logo{width:64px;height:64px;border-radius:12px;overflow:hidden;border:4px solid rgba(214,40,40,0.08);box-shadow:0 6px 18px rgba(9,30,66,0.06)}.logo img{width:100%;height:100%;object-fit:cover}h1{margin:0;font-size:22px}p.lead{margin:0;color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:20px}@media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 6px 18px rgba(9,30,66,0.06)}.hero{display:flex;gap:18px;align-items:center}.hero img{width:160px;height:120px;border-radius:10px;object-fit:cover}
+    .tabs{display:flex;gap:8px;margin-top:14px}.tab{flex:1;padding:10px;border-radius:10px;text-align:center;cursor:pointer;background:linear-gradient(180deg,#fff,#fafafa);border:1px solid rgba(11,22,40,0.03)}.tab.active{background:linear-gradient(180deg,var(--accent) 0%, var(--accent-2) 100%);color:white;font-weight:600}
+    form .row{display:flex;gap:10px}form .row .field{flex:1}label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}input[type=text],input[type=email],input[type=date],select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(9,30,66,0.08);background:linear-gradient(180deg,#fff,#fbfdff)}textarea{resize:vertical;min-height:80px}.btn{display:inline-block;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600}.btn.primary{background:var(--primary);color:white}.btn.ghost{background:transparent;border:1px solid rgba(9,30,66,0.06)}.btn.red{background:var(--accent);color:white}.muted{color:var(--muted);font-size:13px}
+    .list{margin-top:12px}table{width:100%;border-collapse:collapse}th,td{padding:10px;text-align:left;border-bottom:1px solid #f1f5f9;font-size:13px}th{color:var(--muted);font-weight:600}.pill{display:inline-block;padding:6px 8px;border-radius:999px;font-weight:700;font-size:12px}.pill.red{background:rgba(214,40,40,0.12);color:var(--danger)}.pill.green{background:rgba(22,163,74,0.12);color:var(--success)}
+    .controls{display:flex;gap:8px;align-items:center}.controls .search{flex:1}footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+    .sm{font-size:12px}.flex{display:flex;gap:8px;align-items:center}.right{margin-left:auto}.center{text-align:center}.top-row{display:flex;gap:12px;align-items:center;justify-content:space-between}.helper{font-size:12px;color:var(--muted)}
+    @media (max-width:600px){table thead{display:none}table,table tbody,table tr,table td{display:block;width:100%}table tr{margin-bottom:12px}table td{padding:8px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid rgba(9,30,66,0.04)}table td:before{content:attr(data-label);display:block;font-weight:700;margin-bottom:6px;color:var(--muted')}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo"><img src="https://images.unsplash.com/photo-1582719478176-7f2a0f6b4f9d?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=1f4d7d6f2d2f0c7d8e4e0d9d5e2f9a1c" alt="blood"></div>
+        <div>
+          <h1>Blood Donation Portal</h1>
+          <p class="lead">Connect donors and recipients in your city — safe, fast, and free (Firebase-backed).</p>
+        </div>
+      </div>
+      <div class="right helper">Built for communities • Save lives</div>
+    </header>
+
+    <main class="grid">
+      <section>
+        <div class="card">
+          <div class="hero">
+            <div style="flex:1">
+              <h2 style="margin:0 0 6px 0">Find Donors or Register to Donate</h2>
+              <p class="muted">Register as a donor, or request blood as a receiver. Use filters to find nearby donors by blood type and city.</p>
+              <div class="tabs" style="margin-top:12px">
+                <div class="tab active" data-tab="donor">Register as Donor</div>
+                <div class="tab" data-tab="request">Request Blood</div>
+                <div class="tab" data-tab="search">Search Donors</div>
+              </div>
+            </div>
+            <img src="https://images.unsplash.com/photo-1611078487819-8a5a1b2d89c7?q=80&w=900&auto=format&fit=crop&ixlib=rb-4.0.3&s=5c7a6b8a1ad3e4f6b5e0a2b3f6d9c4a2" alt="donation image">
+          </div>
+
+          <!-- Donor form -->
+          <form id="donorForm" class="mt" style="margin-top:12px">
+            <div class="row">
+              <div class="field">
+                <label for="donorName">Full name</label>
+                <input id="donorName" type="text" placeholder="e.g., Ali Khan" required />
+              </div>
+              <div class="field">
+                <label for="donorPhone">Phone</label>
+                <input id="donorPhone" type="text" placeholder="e.g., +92 300 1234567" required />
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <div class="field">
+                <label for="donorEmail">Email (optional)</label>
+                <input id="donorEmail" type="email" placeholder="you@example.com" />
+              </div>
+              <div class="field">
+                <label for="donorBlood">Blood Group</label>
+                <select id="donorBlood">
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <div class="field">
+                <label for="donorCity">City</label>
+                <input id="donorCity" type="text" placeholder="e.g., Lahore" />
+              </div>
+              <div class="field">
+                <label for="donorLast">Last donation date</label>
+                <input id="donorLast" type="date" />
+              </div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+              <button class="btn primary" type="button" id="saveDonor">Save as Donor</button>
+              <button class="btn ghost" type="button" id="clearDonor">Clear</button>
+              <div class="helper" style="margin-left:auto">By registering you agree to be contacted for urgent needs.</div>
+            </div>
+          </form>
+
+          <!-- Request form -->
+          <form id="requestForm" style="display:none;margin-top:12px">
+            <div class="row">
+              <div class="field">
+                <label for="reqName">Patient / Requester name</label>
+                <input id="reqName" type="text" placeholder="e.g., Muhammad" required />
+              </div>
+              <div class="field">
+                <label for="reqPhone">Phone</label>
+                <input id="reqPhone" type="text" placeholder="+92 300 1234567" required />
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <div class="field">
+                <label for="reqBlood">Required Blood Group</label>
+                <select id="reqBlood">
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="reqCity">City</label>
+                <input id="reqCity" type="text" />
+              </div>
+            </div>
+            <div style="margin-top:10px">
+              <label for="reqMessage">Message (hospital / urgency)</label>
+              <textarea id="reqMessage" placeholder="Hospital name, ward, urgency details"></textarea>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+              <button class="btn red" type="button" id="saveRequest">Publish Request</button>
+              <button class="btn ghost" type="button" id="clearRequest">Clear</button>
+              <div class="helper" style="margin-left:auto">Requests remain visible until you remove them.</div>
+            </div>
+          </form>
+
+          <!-- Search -->
+          <div id="searchPane" style="display:none;margin-top:12px">
+            <div class="controls">
+              <input class="search" id="searchInput" placeholder="Search name or phone or city" />
+              <select id="filterBlood" style="width:140px">
+                <option value="">All blood groups</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+              <button class="btn ghost" id="resetFilters">Reset</button>
+            </div>
+
+            <div class="list" id="donorList" style="margin-top:12px"></div>
+          </div>
+
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="top-row">
+            <h3 style="margin:0">Recent Requests</h3>
+            <div class="flex"><button class="btn ghost" id="exportRequests">Export CSV</button></div>
+          </div>
+          <div id="requestList" style="margin-top:12px"></div>
+        </div>
+
+      </section>
+
+      <aside>
+        <div class="card">
+          <h3 style="margin-top:0">Quick Actions</h3>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+            <button class="btn primary" id="openSearch">Open Search</button>
+            <button class="btn" id="importSample">Load Sample Data</button>
+            <button class="btn ghost" id="clearAll">Clear All Data</button>
+            <div class="helper">Data is stored in Firestore. This version syncs across users in real-time.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin:0 0 8px 0">How it works</h3>
+          <ol style="margin:0;padding-left:18px;color:var(--muted)">
+            <li>Register as donor with accurate contact details.</li>
+            <li>Recipients publish requests — donors in the area get contacted.</li>
+            <li>Use search filters to find matching blood groups quickly.</li>
+          </ol>
+        </div>
+
+        <div class="card" style="margin-top:12px;text-align:center">
+          <p style="margin:6px 0" class="muted">Share this page to help more people find donors.</p>
+          <img src="https://images.unsplash.com/photo-1582719478176-7f2a0f6b4f9d?q=80&w=600&auto=format&fit=crop&ixlib=rb-4.0.3&s=1f4d7d6f2d2f0c7d8e4e0d9d5e2f9a1c" alt="share" style="width:100%;border-radius:10px;object-fit:cover">
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div class="container"><p>© Blood Donation Portal • Built with Firebase • Make sure to configure Firestore rules</p></div>
+    </footer>
+  </div>
+
+  <!-- Firebase SDK (v8.x) via CDN for simple single-file usage. In production consider using the modular SDK via npm. -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+  <script>
+    /*************************************************
+     *  IMPORTANT: Replace the firebaseConfig object
+     *  below with your Firebase project's config.
+     *  You can find it in your Firebase Console -> Project settings -> General -> Your apps
+     *************************************************/
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "SENDER_ID",
+      appId: "APP_ID"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    // Optional: anonymous auth so we can use security rules tied to UID if needed
+    auth.signInAnonymously().catch(err=>console.warn('Auth error',err));
+
+    // DOM references
+    const tabs = document.querySelectorAll('.tab');
+    const donorForm = document.getElementById('donorForm');
+    const requestForm = document.getElementById('requestForm');
+    const searchPane = document.getElementById('searchPane');
+    const donorListEl = document.getElementById('donorList');
+    const requestListEl = document.getElementById('requestList');
+
+    // buttons
+    document.getElementById('saveDonor').addEventListener('click', saveDonor);
+    document.getElementById('clearDonor').addEventListener('click',clearDonorForm);
+    document.getElementById('saveRequest').addEventListener('click', saveRequest);
+    document.getElementById('clearRequest').addEventListener('click',clearRequestForm);
+    document.getElementById('openSearch').addEventListener('click', () => switchTab('search'));
+    document.getElementById('resetFilters').addEventListener('click',resetFilters);
+    document.getElementById('filterBlood').addEventListener('change', renderDonors);
+    document.getElementById('searchInput').addEventListener('input', renderDonors);
+    document.getElementById('exportRequests').addEventListener('click', exportRequestsCSV);
+    document.getElementById('importSample').addEventListener('click', loadSample);
+    document.getElementById('clearAll').addEventListener('click', clearAllData);
+
+    tabs.forEach(t=>t.addEventListener('click', ()=>switchTab(t.dataset.tab)));
+
+    // Utilities
+    function uid(){return 'id_'+Math.random().toString(36).slice(2,9)}
+
+    // Tabs
+    function switchTab(name){
+      tabs.forEach(t=>t.classList.toggle('active', t.dataset.tab===name));
+      donorForm.style.display = name==='donor' ? 'block' : 'none';
+      requestForm.style.display = name==='request' ? 'block' : 'none';
+      searchPane.style.display = name==='search' ? 'block' : 'none';
+      if(name==='search') renderDonors();
+    }
+
+    // Firestore collections
+    const donorsCol = () => db.collection('donors');
+    const requestsCol = () => db.collection('requests');
+
+    // Save donor -> Firestore
+    async function saveDonor(){
+      const name = document.getElementById('donorName').value.trim();
+      const phone = document.getElementById('donorPhone').value.trim();
+      const email = document.getElementById('donorEmail').value.trim();
+      const blood = document.getElementById('donorBlood').value;
+      const city = document.getElementById('donorCity').value.trim();
+      const last = document.getElementById('donorLast').value || null;
+      if(!name||!phone){alert('Please provide at least name and phone');return}
+      try{
+        await donorsCol().add({name,phone,email,blood,city,last,created:firebase.firestore.FieldValue.serverTimestamp(),available:true});
+        clearDonorForm();
+        alert('Donor saved ✔');
+      }catch(err){console.error(err);alert('Failed to save donor: '+err.message)}
+    }
+
+    function clearDonorForm(){['donorName','donorPhone','donorEmail','donorCity','donorLast'].forEach(id=>document.getElementById(id).value='')}
+
+    // Save request -> Firestore
+    async function saveRequest(){
+      const name = document.getElementById('reqName').value.trim();
+      const phone = document.getElementById('reqPhone').value.trim();
+      const blood = document.getElementById('reqBlood').value;
+      const city = document.getElementById('reqCity').value.trim();
+      const message = document.getElementById('reqMessage').value.trim();
+      if(!name||!phone){alert('Please provide name and phone');return}
+      try{
+        await requestsCol().add({name,phone,blood,city,message,created:firebase.firestore.FieldValue.serverTimestamp()});
+        clearRequestForm();
+        alert('Request published ✔');
+      }catch(err){console.error(err);alert('Failed to publish request: '+err.message)}
+    }
+    function clearRequestForm(){['reqName','reqPhone','reqCity','reqMessage'].forEach(id=>document.getElementById(id).value='')}
+
+    // Real-time listeners to render donors & requests
+    let donorsSnapshotUnsub = null;
+    let requestsSnapshotUnsub = null;
+
+    function startListeners(){
+      // donors
+      donorsSnapshotUnsub = donorsCol().orderBy('created','desc').onSnapshot(snapshot=>{
+        const donors = [];
+        snapshot.forEach(doc=>{ donors.push({id:doc.id, ...doc.data()}); });
+        renderDonors(donors);
+      }, err=>{console.error('donors listener',err)});
+
+      // requests
+      requestsSnapshotUnsub = requestsCol().orderBy('created','desc').onSnapshot(snapshot=>{
+        const reqs = [];
+        snapshot.forEach(doc=>{ reqs.push({id:doc.id, ...doc.data()}); });
+        renderRequests(reqs);
+      }, err=>{console.error('requests listener',err)});
+    }
+
+    // Rendering (now accepts arrays from firestore snapshots)
+    function renderDonors(provided){
+      // If provided is undefined, we will query once
+      if(!provided){
+        donorsCol().orderBy('created','desc').get().then(snapshot=>{
+          const arr=[]; snapshot.forEach(d=>arr.push({id:d.id,...d.data()})); renderDonors(arr);
+        }).catch(e=>{console.error(e); donorListEl.innerHTML='<p class="muted">Unable to load donors.</p>'});
+        return;
+      }
+      const donors = provided;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const bloodFilter = document.getElementById('filterBlood').value;
+      let filtered = donors.filter(d=>{
+        if(bloodFilter && d.blood!==bloodFilter) return false;
+        if(!q) return true;
+        return (d.name||'').toLowerCase().includes(q) || (d.phone||'').toLowerCase().includes(q) || (d.city||'').toLowerCase().includes(q);
+      });
+      if(filtered.length===0){ donorListEl.innerHTML = '<p class="muted">No donors found. Try loading sample data or create new donors.</p>'; return }
+      let html = '<table><thead><tr><th>Name</th><th>Blood</th><th>City</th><th>Phone</th><th>Last donation</th><th></th></tr></thead><tbody>';
+      filtered.forEach(d=>{
+        const last = d.last ? new Date((d.last.seconds||0)*1000).toLocaleDateString() : (d.last||'—');
+        html += `<tr><td>${escapeHTML(d.name||'—')}</td><td><span class="pill red">${d.blood}</span></td><td>${escapeHTML(d.city||'—')}</td><td>${escapeHTML(d.phone||'—')}</td><td>${last}</td><td><div class=flex><button class="btn ghost" onclick="msgDonor('${d.id}')">Message</button><button clas
